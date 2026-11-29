@@ -16,7 +16,7 @@ namespace Practica3.Models
         [Range(0.01, double.MaxValue, ErrorMessage = "El costo debe ser mayor a cero")]
         public decimal CostoEstimado { get; set; }
 
-        public DateTime FechaIngreso { get; set; }
+        public DateTime FechaIngreso { get; set; } = DateTime.Now;
         public DateTime? FechaEntrega { get; set; }
 
         public EstadoOrden Estado { get; set; } = EstadoOrden.Pendiente;
