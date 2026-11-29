@@ -1,0 +1,38 @@
+﻿
+@model Cliente
+
+@{
+    ViewData["Title"] = "Editar cliente";
+}
+
+<h2>Editar cliente</h2>
+<p class="text-muted">Modifica la información del cliente.</p>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <form asp-action="Edit" method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <partial name="_ClienteForm" model="Model" />
+
+            <button type="submit" class="btn btn-primary">
+                Guardar cambios
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancelar
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
