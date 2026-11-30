@@ -1,0 +1,171 @@
+﻿@{
+    ViewData["Title"] = "Ordenes de servicio";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2>Ordenes de servicio</h2>
+        <p class="text-muted">
+            Administracion y seguimiento de reparaciones.
+        </p>
+    </div>
+
+    <div id="mensaje" role="alert" class="alert d-none"></div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md">
+            <div class="card shadow-sm text-center">
+                <div class="card-body">
+                    <h6>Total de ordenes</h6>
+                    <h2 id="totalOrdenes">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md">
+            <div class="card shadow-sm text-center border-warning">
+                <div class="card-body">
+                    <h6>Pendientes</h6>
+                    <h2 id="totalPendientes" class="text-warning">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md">
+            <div class="card shadow-sm text-center border-primary">
+                <div class="card-body">
+                    <h6>En reparacion</h6>
+                    <h2 id="totalReparacion" class="text-primary">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md">
+            <div class="card shadow-sm text-center border-success">
+                <div class="card-body">
+                    <h6>Reparadas</h6>
+                    <h2 id="totalReparadas" class="text-success">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md">
+            <div class="card shadow-sm text-center border-secondary">
+                <div class="card-body">
+                    <h6>Entregadas</h6>
+                    <h2 id="totalEntregadas" class="text-secondary">0</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white">
+
+            <div class="row align-items-end">
+
+                <div class="col-md-5">
+                    <label for="filtroEstado" class="form-label">
+                        Filtrar por estado
+                    </label>
+
+                    <select id="filtroEstado" class="form-select">
+                        <option value="">Todos los estados</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="EnReparacion">En reparacion</option>
+                        <option value="Reparado">Reparado</option>
+                        <option value="Entregado">Entregado</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3 mt-2">
+                    <button id="btnActualizar" class="btn btn-outline-primary">
+                        Actualizar listado
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card-body table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Equipo</th>
+                        <th>Costo estimado</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tablaOrdenes">
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            Cargando ordenes...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="modal fade" id="modalDetalle" tabindex="-1"
+     aria-labelledby="tituloDetalle" aria-hidden="true">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="tituloDetalle">
+                    Detalle de la orden
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <p><strong>Cliente:</strong> <span id="detalleCliente"></span></p>
+                <p><strong>Equipo:</strong> <span id="detalleEquipo"></span></p>
+                <p><strong>Descripcion:</strong> <span id="detalleDescripcion"></span></p>
+                <p><strong>Servicio:</strong> <span id="detalleServicio"></span></p>
+                <p><strong>Costo:</strong> <span id="detalleCosto"></span></p>
+                <p><strong>Estado:</strong> <span id="detalleEstado"></span></p>
+                <p><strong>Fecha de ingreso:</strong> <span id="detalleFecha"></span></p>
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Cerrar
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/ordenes.js" asp-append-version="true"></script>
+}
