@@ -1,11 +1,13 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Practica3.Models;
 using Practica3.Repositories.Interfaces;
 
 namespace Practica3.Controllers
 {
+    [Authorize(Policy = "TechRepairManagement")]
     public class ClientesController : Controller
     {
         private readonly IClienteRepository _clienteRepository;

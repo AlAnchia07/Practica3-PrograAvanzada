@@ -1,28 +1,35 @@
 ﻿using Practica3.Models;
 using Practica3.Repositories.Interfaces;
-using System.Xml.Serialization;
 using Practica3.DTOs;
 namespace Practica3.Services
 {
     public class OrdenServicioService
     {
         private readonly IOrdenServicioRepository _ordenServicioRepository;
+        private readonly IClienteRepository _clienteRepository;
+        private readonly ITipoServicioRepository _tipoServicioRepository;
 
-        public OrdenServicioService(IOrdenServicioRepository ordenServicioRepository)
+        public OrdenServicioService(
+            IOrdenServicioRepository ordenServicioRepository,
+            IClienteRepository clienteRepository,
+            ITipoServicioRepository tipoServicioRepository)
         {
             _ordenServicioRepository = ordenServicioRepository;
+            _clienteRepository = clienteRepository;
+            _tipoServicioRepository = tipoServicioRepository;
         }
 
         //Get Ordenes
-        public async Task<IEnumerable<OrdenServicio>> GetAllOrdenesAsync()
+        public async Task<IEnumerable<OrdenServicio>> GetAllOrdenesAsync(EstadoOrden? estado = null)
         {
-            return await _ordenServicioRepository.GetAllAsync();
+            return await _ordenServicioRepository.GetAllAsync(estado);
         }
 
         //POST OrdenServicio
-        public async Task AddOrdenServicioAsync(
+        public async Task<OrdenServicio> AddOrdenServicioAsync(
         OrdenServicioDto dto)
         {
+            await ValidateReferencesAsync(dto);
             var ordenServicio = new OrdenServicio
             {
                 Equipo = dto.Equipo,
@@ -35,6 +42,8 @@ namespace Practica3.Services
             };
 
             await _ordenServicioRepository.AddAsync(ordenServicio);
+            return await _ordenServicioRepository.GetByIdAsync(ordenServicio.Id)
+                ?? throw new InvalidOperationException("No se pudo volver a consultar la orden recién creada.");
         }
 
         //PUT OrdenServicio
@@ -43,13 +52,15 @@ namespace Practica3.Services
             var ordenServicio = await _ordenServicioRepository.GetByIdAsync(id);
             if (ordenServicio == null)
             {
-                throw new Exception("Orden de servicio no encontrada");
+                throw new KeyNotFoundException("Orden de servicio no encontrada.");
             }
 
             if (ordenServicio.Estado == EstadoOrden.Entregado)
             {
-                throw new Exception("No se pueden actualizar ordenes de servicio entregadas");
+                throw new InvalidOperationException("No se pueden modificar órdenes entregadas.");
             }
+
+            await ValidateReferencesAsync(dto);
 
             ordenServicio.Equipo = dto.Equipo;
             ordenServicio.Descripcion = dto.Descripcion;
@@ -66,7 +77,7 @@ namespace Practica3.Services
             var ordenServicio = await _ordenServicioRepository.GetByIdAsync(id);
             if (ordenServicio == null)
             {
-                throw new Exception("Orden de servicio no encontrada");
+                throw new KeyNotFoundException("Orden de servicio no encontrada.");
             }
             if (ordenServicio.Estado != EstadoOrden.Pendiente)
             {
@@ -82,18 +93,22 @@ namespace Practica3.Services
             var ordenServicio = await _ordenServicioRepository.GetByIdAsync(id);
             if (ordenServicio == null)
             {
-                throw new Exception("Orden de servicio no encontrada");
+                throw new KeyNotFoundException("Orden de servicio no encontrada.");
             }
 
-            if(!Enum.IsDefined(typeof(EstadoOrden), nuevoEstado))
+            if (!Enum.IsDefined(typeof(EstadoOrden), nuevoEstado))
             {
-                throw new Exception("Estado de orden de servicio no válido");
+                throw new ArgumentException("El estado indicado no es válido.", nameof(nuevoEstado));
             }
 
             if (ordenServicio.Estado == EstadoOrden.Entregado)
             {
-                throw new InvalidOperationException("No se pueden actualizar ordenes de servicio entregadas");
+                throw new InvalidOperationException("Una orden entregada no puede cambiar de estado.");
             }
+
+            if ((int)nuevoEstado != (int)ordenServicio.Estado + 1)
+                throw new InvalidOperationException("La orden debe avanzar al siguiente estado.");
+
             ordenServicio.Estado = nuevoEstado;
             if (nuevoEstado == EstadoOrden.Entregado)
             {
@@ -108,10 +123,19 @@ namespace Practica3.Services
             var ordenServicio = await _ordenServicioRepository.GetByIdAsync(id);
             if (ordenServicio == null)
             {
-                throw new Exception("Orden de servicio no encontrada");
+                throw new KeyNotFoundException("Orden de servicio no encontrada.");
             }
             return ordenServicio;
 
+        }
+
+        private async Task ValidateReferencesAsync(OrdenServicioDto dto)
+        {
+            if (await _clienteRepository.GetByIdAsync(dto.ClienteId) == null)
+                throw new ArgumentException("El cliente indicado no existe.", nameof(dto.ClienteId));
+
+            if (await _tipoServicioRepository.GetByIdAsync(dto.TipoServicioId) == null)
+                throw new ArgumentException("El tipo de servicio indicado no existe.", nameof(dto.TipoServicioId));
         }
 
     }

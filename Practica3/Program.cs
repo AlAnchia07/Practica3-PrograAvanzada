@@ -2,13 +2,57 @@ using Microsoft.EntityFrameworkCore;
 using Practica3.Data;
 using Practica3.Repositories;
 using Practica3.Repositories.Interfaces;
+using Practica3.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using Practica3.Models;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// Controllers + JSON con enums como texto (lo usará el Integrante 4)
 builder.Services.AddControllersWithViews()
+
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(
         new System.Text.Json.Serialization.JsonStringEnumConverter()));
+var authUserName = builder.Configuration["TechRepairAuth:Username"];
+var authPassword = builder.Configuration["TechRepairAuth:Password"];
+var passwordHasher = new PasswordHasher<string>();
+var authPasswordHash = !string.IsNullOrWhiteSpace(authUserName) &&
+                       !string.IsNullOrWhiteSpace(authPassword)
+    ? passwordHasher.HashPassword(authUserName, authPassword)
+    : null;
+builder.Services.AddSingleton(new AuthenticationCredentials(authUserName, authPasswordHash));
+builder.Services.AddSingleton<IPasswordHasher<string>>(passwordHasher);
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Cuenta/Login";
+        options.Cookie.Name = "TechRepair.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Strict;
+        options.SlidingExpiration = true;
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.Events.OnRedirectToLogin = context =>
+        {
+            if (context.Request.Path.StartsWithSegments("/api"))
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            else
+                context.Response.Redirect(context.RedirectUri);
+            return Task.CompletedTask;
+        };
+        options.Events.OnRedirectToAccessDenied = context =>
+        {
+            if (context.Request.Path.StartsWithSegments("/api"))
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            else
+                context.Response.Redirect(context.RedirectUri);
+            return Task.CompletedTask;
+        };
+    });
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("TechRepairManagement", policy =>
+        policy.RequireClaim("permission", "manage"));
+});
 
 // DbContext
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -18,6 +62,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
 builder.Services.AddScoped<IOrdenServicioRepository, OrdenServicioRepository>();
 builder.Services.AddScoped<ITipoServicioRepository, TipoServicioRepository>();
+builder.Services.AddScoped<OrdenServicioService>();
 
 var app = builder.Build();
 
@@ -32,6 +77,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -40,5 +86,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapControllers();
 
 app.Run();
