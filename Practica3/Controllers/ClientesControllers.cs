@@ -30,7 +30,7 @@ namespace Practica3.Controllers
             if (id == null)
                 return NotFound();
 
-            var cliente = await _clienteRepository.GetByIdAsync(id.Value);
+            var cliente = await _clienteRepository.GetByIdWithOrdersAsync(id.Value);
 
             if (cliente == null)
                 return NotFound();

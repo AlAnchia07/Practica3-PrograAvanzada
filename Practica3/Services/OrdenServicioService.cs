@@ -1,9 +1,10 @@
 ﻿using Practica3.Models;
 using Practica3.Repositories.Interfaces;
 using Practica3.DTOs;
+using Practica3.Services.Interfaces;
 namespace Practica3.Services
 {
-    public class OrdenServicioService
+    public class OrdenServicioService : IOrdenServicioService
     {
         private readonly IOrdenServicioRepository _ordenServicioRepository;
         private readonly IClienteRepository _clienteRepository;

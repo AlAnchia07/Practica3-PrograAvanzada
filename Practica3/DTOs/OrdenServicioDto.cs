@@ -15,10 +15,10 @@ namespace Practica3.DTOs
             ErrorMessage = "El costo debe ser mayor a cero")]
         public decimal CostoEstimado { get; set; }
 
-        [Required]
+        [Range(1, int.MaxValue, ErrorMessage = "Seleccione un cliente")]
         public int ClienteId { get; set; }
 
-        [Required]
+        [Range(1, int.MaxValue, ErrorMessage = "Seleccione un tipo de servicio")]
         public int TipoServicioId { get; set; }
     }
 }

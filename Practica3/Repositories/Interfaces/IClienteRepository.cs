@@ -8,6 +8,7 @@ namespace Practica3.Repositories.Interfaces
     {
         Task<IEnumerable<Cliente>> GetAllAsync();
         Task<Cliente?> GetByIdAsync(int id);
+        Task<Cliente?> GetByIdWithOrdersAsync(int id);
         Task AddAsync(Cliente cliente);
         Task UpdateAsync(Cliente cliente);
         Task DeleteAsync(Cliente cliente);

@@ -18,6 +18,13 @@ namespace Practica3.Repositories
         public async Task<Cliente?> GetByIdAsync(int id) =>
             await _context.Clientes.FindAsync(id);
 
+        public async Task<Cliente?> GetByIdWithOrdersAsync(int id) =>
+            await _context.Clientes
+                .Include(c => c.Ordenes)
+                .ThenInclude(o => o.TipoServicio)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.Id == id);
+
         public async Task AddAsync(Cliente cliente)
         {
             _context.Clientes.Add(cliente);

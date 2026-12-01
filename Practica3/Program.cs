@@ -6,6 +6,7 @@ using Practica3.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Practica3.Models;
+using Practica3.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews()
@@ -62,7 +63,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
 builder.Services.AddScoped<IOrdenServicioRepository, OrdenServicioRepository>();
 builder.Services.AddScoped<ITipoServicioRepository, TipoServicioRepository>();
-builder.Services.AddScoped<OrdenServicioService>();
+builder.Services.AddScoped<IOrdenServicioService, OrdenServicioService>();
 
 var app = builder.Build();
 

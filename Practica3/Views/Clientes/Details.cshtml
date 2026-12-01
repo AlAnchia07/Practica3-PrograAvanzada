@@ -21,6 +21,43 @@
             <dd class="col-sm-9">@Model.Correo</dd>
         </dl>
 
+        <h3 class="h5 mt-4">Órdenes de este cliente</h3>
+        <a asp-controller="Ordenes" asp-action="Create" asp-route-clienteId="@Model.Id" class="btn btn-sm btn-primary mb-3">
+            Registrar orden para este cliente
+        </a>
+        @if (Model.Ordenes.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Equipo</th>
+                            <th>Tipo de servicio</th>
+                            <th>Costo estimado</th>
+                            <th>Estado</th>
+                            <th>Fecha de ingreso</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var orden in Model.Ordenes.OrderByDescending(o => o.FechaIngreso))
+                        {
+                            <tr>
+                                <td>@orden.Equipo</td>
+                                <td>@orden.TipoServicio?.Nombre</td>
+                                <td>@orden.CostoEstimado.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("es-CR"))</td>
+                                <td>@orden.Estado</td>
+                                <td>@orden.FechaIngreso.ToString("dd/MM/yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">Este cliente todavía no tiene órdenes registradas.</p>
+        }
+
         <a asp-action="Edit"
            asp-route-id="@Model.Id"
            class="btn btn-warning">

@@ -9,7 +9,16 @@
         <p class="text-muted">
             Administracion y seguimiento de reparaciones.
         </p>
+        <a asp-action="Create" class="btn btn-primary">Agregar nueva orden</a>
     </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    }
 
     <div id="mensaje" role="alert" class="alert d-none"></div>
 

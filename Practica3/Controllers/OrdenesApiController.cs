@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Practica3.DTOs;
 using Practica3.Models;
-using Practica3.Services;
+using Practica3.Services.Interfaces;
 
 namespace Practica3.Controllers;
 
@@ -11,10 +11,10 @@ namespace Practica3.Controllers;
 [Authorize(Policy = "TechRepairManagement")]
 public class OrdenesApiController : ControllerBase
 {
-    private readonly OrdenServicioService _ordenes;
+    private readonly IOrdenServicioService _ordenes;
     private readonly ILogger<OrdenesApiController> _logger;
 
-    public OrdenesApiController(OrdenServicioService ordenes, ILogger<OrdenesApiController> logger)
+    public OrdenesApiController(IOrdenServicioService ordenes, ILogger<OrdenesApiController> logger)
     {
         _ordenes = ordenes;
         _logger = logger;
